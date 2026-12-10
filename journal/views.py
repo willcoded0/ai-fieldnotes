@@ -22,14 +22,14 @@ PAGES = {
         ('Python & scikit-learn', 'Trained a distance-weighted classifier and evaluated 500 held-out predictions using a confusion matrix.'),
         ('Django & SQLite', 'Built the data model, scheduling logic and role-specific views for a pickleball league application.'),
         ('LangChain & n8n', 'Implemented two approaches to job search: a visual workflow that structures spreadsheet rows and a Python application that separates intake from search.'),
-        ('JavaScript & Ollama', 'Connected a static portfolio to a locally hosted language model without putting model credentials in the browser.'),
+        ('Chatbot design', 'Created three R reference files for a Chatbase tutor and checked its answers against six test questions and a follow-up.'),
         ('Storyboarding & AI video', 'Planned shot sequences for a team production and generated footage primarily with Google Veo.')]),
     'resume': ('Résumé', 'William Hall · Waco, Texas', [
         ('Education', 'Baylor University, B.B.A. in Management Information Systems. Expected graduation: May 2027.'),
         ('AI & data reporting', 'Waco Foundation, part time, 2026. Build Power BI dashboards from the foundation’s operational data.'),
         ('Fraud analyst', 'Support Services Group, FanDuel account. July 2025 to April 2026. Investigated identity theft, fraud and unusual transaction patterns.'),
         ('Systems experience', 'Building and repairing PCs since 2014, including component diagnostics, firmware configuration and thermal management.'),
-        ('Selected projects', 'Rally Pickleball: Django league management. Portfolio assistant: self-hosted language model integration. Game ratings: supervised classification and error analysis.')]),
+        ('Selected projects', 'Rally Pickleball: Django league management. R Study Buddy: a tutor for students learning R. Game ratings: supervised classification and error analysis.')]),
     'contact': ('Contact', 'For interview inquiries or a walkthrough of a project, reach me at my Baylor email address.', [('Email', 'will_hall1@baylor.edu'), ('GitHub', 'github.com/willcoded0')]),
 }
 

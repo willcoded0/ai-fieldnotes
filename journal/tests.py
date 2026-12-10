@@ -31,3 +31,19 @@ class PortfolioTests(TestCase):
                 self.assertNotIn(phrase, text, url)
         self.assertContains(self.client.get('/projects/media-studio/'), 'about half of the footage')
         self.assertContains(self.client.get('/projects/rally-pickleball/'), 'https://pickleball.batmap.win')
+
+    def test_assignment_checklist_for_each_case(self):
+        import re
+        from django.utils.html import escape
+        self.assertSetEqual(set(Project.objects.values_list('slug', flat=True)), {
+            'r-study-buddy','n8n-job-search','langchain-agent','media-studio','game-ratings','rally-pickleball'})
+        for p in Project.objects.all():
+            response = self.client.get(reverse('detail', args=[p.slug]))
+            self.assertEqual(len(re.split(r'(?<=[.!?])\s+', p.summary)), 1, p.slug)
+            for value in [p.title,p.summary,p.problem,p.tools,p.features,p.role,p.challenge,p.lesson]:
+                self.assertTrue(value.strip(), p.slug)
+                self.assertContains(response, escape(value))
+            self.assertContains(response, '<figure>')
+            if p.link:
+                self.assertContains(response, p.link)
+        self.assertRedirects(self.client.get('/projects/portfolio-assistant/'), '/projects/r-study-buddy/', status_code=301)
