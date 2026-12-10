@@ -17,6 +17,6 @@ python -m venv .venv
 - LangChain: `~/houston-job-agent/agent.py` and README. Private credentials are excluded.
 - Ratings classifier: `~/ml/game_ratings2.py`, `game_predictions.csv`, `confusion_matrix.png`.
 - Rally: `~/Projects/pickleball-league`. No player records are included.
-- Google AI Studio: recover the original prompt, media export and review notes before submission. No substitute is presented as the original. Review the reconstructed first-person case reflections for accuracy.
+- Google AI Studio: The Bhojwaninator. William confirmed substantial storyboarding and roughly half the video generation, mainly with Google Veo plus some Gemini. A reference contact sheet exists in `~/Documents/Bhojwaninator-Pitch/assets/source-contact.jpg`. It is not the finished clip and is not copied to the public site. Recover the final video and confirm the interview reflections before submission. Review the reconstructed first-person case reflections for accuracy.
 
 Mountain photograph: Unsplash image `photo-1464822759023-fed622ff2c3b`. Barlow Condensed and Newsreader are distributed with their OFL licenses in `static/type/`.
