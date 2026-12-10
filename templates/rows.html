@@ -1,1 +1,1 @@
-<div class="rows">{% for p in projects %}<a class="row" href="{% url 'detail' p.slug %}"><small>{{ forloop.counter|stringformat:'02d' }} / 06</small><strong>{{ p.title }}</strong><span>{{ p.category }}</span><b aria-hidden="true">↗</b></a>{% endfor %}</div>
+<div class="rows">{% for p in projects %}<a class="row" href="{% url 'detail' p.slug %}"><strong>{{ p.title }}</strong><span>{{ p.category }}</span></a>{% endfor %}</div>
