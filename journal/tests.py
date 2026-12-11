@@ -47,3 +47,10 @@ class PortfolioTests(TestCase):
             if p.link:
                 self.assertContains(response, p.link)
         self.assertRedirects(self.client.get('/projects/portfolio-assistant/'), '/projects/r-study-buddy/', status_code=301)
+
+    def test_media_case_embeds_team_film(self):
+        response = self.client.get('/projects/media-studio/')
+        self.assertContains(response, 'controls playsinline')
+        for filename in ('evidence/bhojwaninator.mp4', 'evidence/bhojwaninator.jpg'):
+            self.assertContains(response, filename)
+            self.assertIsNotNone(finders.find(filename))
