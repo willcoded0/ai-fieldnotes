@@ -53,7 +53,7 @@
     if (busy || !question) return;
     const pending = [...messages, { role: 'user', content: question }].slice(-8);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(), 35000);
     setBusy(true);
     status.textContent = 'Looking through William’s field notes…';
     try {

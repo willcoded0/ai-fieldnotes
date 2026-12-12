@@ -26,6 +26,12 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or ('local-development-only' if
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
     ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
+    # Render terminates HTTPS before forwarding requests to Gunicorn.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_TRUSTED_ORIGINS = ['https://' + os.environ['RENDER_EXTERNAL_HOSTNAME']]
+
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
 
 # Application definition
 
