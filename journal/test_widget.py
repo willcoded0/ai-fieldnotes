@@ -35,3 +35,16 @@ class AssistantWidgetTests(TestCase):
         self.assertIn('controller.abort()', script)
         self.assertIn('.slice(-8)', script)
         self.assertIn('.slice(0, 1000)', script)
+
+    def test_personal_chatbase_replaces_fallback_only_for_a_valid_dedicated_id(self):
+        from .context_processors import R_STUDY_BUDDY_ID
+        for agent in ['', 'bad/id', R_STUDY_BUDDY_ID, 'demo-public-id']:
+            with self.subTest(agent=agent), self.settings(PORTFOLIO_CHATBASE_ID=agent):
+                for path in ['/', '/about/', '/projects/r-study-buddy/']:
+                    response = self.client.get(path)
+                    if agent == 'demo-public-id':
+                        self.assertContains(response, 'https://www.chatbase.co/chatbot-iframe/demo-public-id')
+                        self.assertNotContains(response, 'id="assistant-form"')
+                    else:
+                        self.assertContains(response, 'id="assistant-form"')
+                        self.assertNotContains(response, '/chatbot-iframe/')

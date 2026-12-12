@@ -44,3 +44,12 @@ validation, CSRF, upstream errors, conversation context and throttling.
 Run `node scripts/test-assistant.mjs` for dependency-free widget behavior tests.
 
 Mountain photograph: Unsplash image `photo-1464822759023-fed622ff2c3b`. Barlow Condensed and Newsreader licenses are in `static/type/`.
+
+### Dedicated Chatbase mode
+
+Set `PORTFOLIO_CHATBASE_ID` to the **public embed ID** of a trained, public
+William Hall portfolio agent, not an API key. Until configured, the existing
+labeled fallback stays available. The course R tutor's ID is rejected so it
+cannot accidentally be presented as a personal guide. After deployment, open
+“Ask about William” on the live site and test a project-specific question and
+a follow-up. An iframe rendering by itself is not proof of a model response.
