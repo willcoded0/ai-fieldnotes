@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .models import Project
+from .portfolio_facts import answer_from_public_pages
 
 
 CHATBOT_URL = 'https://ollama.batmap.win/api/portfolio-chat'
@@ -21,10 +22,20 @@ MAX_MESSAGE_CHARS = 1000
 MAX_REPLY_BYTES = 65536
 REQUEST_TIMEOUT = 25
 REQUESTS_PER_MINUTE = 12
+OFFLINE_CACHE_KEY = 'portfolio-assistant:upstream-offline'
 
 
 def error_response(message, status):
     return JsonResponse({'error': message}, status=status)
+
+
+def offline_response(messages):
+    cache.add(OFFLINE_CACHE_KEY, True, timeout=30)
+    return JsonResponse({
+        'reply': answer_from_public_pages(messages),
+        'source': 'published-portfolio',
+        'notice': 'The self-hosted AI is offline. This answer uses only William\'s published portfolio.',
+    })
 
 
 def rate_limited(request):
@@ -82,6 +93,8 @@ def assistant(request):
         response = error_response('Please wait a minute before asking another question.', 429)
         response['Retry-After'] = '60'
         return response
+    if cache.get(OFFLINE_CACHE_KEY):
+        return offline_response(cleaned)
 
     # This is the same dedicated portfolio endpoint used by William's original
     # site. It owns the model, personal-resume prompt and inference safeguards.
@@ -108,9 +121,9 @@ def assistant(request):
             result = error_response('The assistant is busy. Please try again in a minute.', 429)
             result['Retry-After'] = '60'
             return result
-        return error_response('William\'s self-hosted assistant is temporarily unavailable. Please try again shortly.', 503)
+        return offline_response(cleaned)
     except (urllib.error.URLError, TimeoutError, socket.timeout, OSError):
-        return error_response('William\'s self-hosted assistant is temporarily unavailable. Please try again shortly.', 503)
+        return offline_response(cleaned)
     except (ValueError, UnicodeDecodeError):
         return error_response('The assistant sent an unreadable reply. Please try again.', 502)
-    return JsonResponse({'reply': reply.strip()})
+    return JsonResponse({'reply': reply.strip(), 'source': 'self-hosted-ai'})

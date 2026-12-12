@@ -33,7 +33,8 @@
       const item = document.createElement('li');
       const label = document.createElement('strong');
       const text = document.createElement('p');
-      label.textContent = message.role === 'user' ? 'You' : 'William’s AI guide';
+      label.textContent = message.role === 'user' ? 'You'
+        : message.source === 'published-portfolio' ? 'Portfolio facts (AI offline)' : 'William’s AI guide';
       text.textContent = message.content;
       item.append(label, text);
       history.append(item);
@@ -66,10 +67,10 @@
       if (!response.ok || !data || data.error || typeof data.reply !== 'string' || !data.reply.trim()) {
         throw new Error('Unavailable');
       }
-      messages = [...pending, { role: 'assistant', content: data.reply.slice(0, 1000) }].slice(-8);
+      messages = [...pending, { role: 'assistant', content: data.reply.slice(0, 1000), source: data.source }].slice(-8);
       render();
       input.value = '';
-      status.textContent = 'Answer ready. You can ask a follow-up question.';
+      status.textContent = data.notice || 'Answer ready. You can ask a follow-up question.';
     } catch (error) {
       status.textContent = error.name === 'AbortError'
         ? 'The guide took too long to respond. Your question is saved below. Please try again.'

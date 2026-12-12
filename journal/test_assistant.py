@@ -27,7 +27,7 @@ class AssistantTests(TestCase):
     def test_reuses_existing_personal_backend_and_public_project_context(self):
         response = self.post()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'reply': 'William studies MIS at Baylor.'})
+        self.assertEqual(response.json(), {'reply': 'William studies MIS at Baylor.', 'source': 'self-hosted-ai'})
         request = self.upstream.call_args.args[0]
         self.assertEqual(request.full_url, 'https://ollama.batmap.win/api/portfolio-chat')
         body = json.loads(request.data)
@@ -98,10 +98,42 @@ class AssistantTests(TestCase):
         for exc in [TimeoutError('private detail'), urllib.error.URLError('private detail'),
                     urllib.error.HTTPError('https://private.invalid', 502, 'private detail', {}, io.BytesIO())]:
             with self.subTest(error_type=type(exc).__name__):
+                cache.clear()
                 self.upstream.side_effect = exc
                 response = self.post()
-                self.assertEqual(response.status_code, 503)
-                self.assertNotContains(response, 'private detail', status_code=503)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()['source'], 'published-portfolio')
+                self.assertIn('offline', response.json()['notice'])
+                self.assertIn('Baylor', response.json()['reply'])
+                self.assertNotContains(response, 'private detail')
+
+    def test_offline_answers_cover_published_portfolio_and_do_not_invent_private_facts(self):
+        self.upstream.side_effect = TimeoutError()
+        for question, expected in [
+            ('What has William built?', 'Rally Pickleball'),
+            ('What are his technical skills?', 'Python'),
+            ('How can I contact William?', 'will_hall1@baylor.edu'),
+            ('Where does he work?', 'Waco Foundation'),
+            ('Tell me about Rally Pickleball', 'Django'),
+            ('What is his GPA?', 'not included'),
+            ('What is his favorite color?', 'do not have a published answer'),
+        ]:
+            with self.subTest(question=question):
+                response = self.post([{'role': 'user', 'content': question}])
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(expected, response.json()['reply'])
+                self.assertEqual(response.json()['source'], 'published-portfolio')
+        self.assertEqual(self.upstream.call_count, 1)
+
+    def test_offline_followup_uses_the_previous_project_question(self):
+        self.upstream.side_effect = TimeoutError()
+        response = self.post([
+            {'role': 'user', 'content': 'Tell me about Rally Pickleball'},
+            {'role': 'assistant', 'content': 'Rally is a league application.'},
+            {'role': 'user', 'content': 'What was the biggest challenge?'},
+        ])
+        self.assertIn('Rally Pickleball', response.json()['reply'])
+        self.assertIn('schedule', response.json()['reply'].lower())
 
     def test_upstream_throttling_and_invalid_reply(self):
         self.upstream.side_effect = urllib.error.HTTPError('https://unused.invalid', 429, '', {}, io.BytesIO())

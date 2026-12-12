@@ -29,8 +29,11 @@ can also discuss this site's coursework. No private grades or server credentials
 are sent, and conversations are not saved by this Django application.
 
 The bridge uses a fixed upstream URL, validates roles and message sizes, limits
-requests per browser, and returns a friendly unavailable response if the homelab
-is offline. The browser renders replies as text, keeps only a short in-memory
+requests per browser, and falls back to clearly labeled, non-generative lookups
+from published portfolio/resume facts if the homelab is offline. That fallback
+does not pretend to be a live AI model and declines unpublished/private facts.
+The original AI connection is retried after a brief outage cooldown. The browser
+renders replies as text, keeps only a short in-memory
 history and preserves the question after a failure. Gunicorn uses four threads
 so a model request does not block all page loads. The backend requires the
 existing `gpu-portfolio` VM (114) to be running. It shares a GPU with VM113, so
@@ -38,5 +41,6 @@ never stop another running guest just to start it.
 
 Run `python manage.py test` to exercise page/widget coverage plus request
 validation, CSRF, upstream errors, conversation context and throttling.
+Run `node scripts/test-assistant.mjs` for dependency-free widget behavior tests.
 
 Mountain photograph: Unsplash image `photo-1464822759023-fed622ff2c3b`. Barlow Condensed and Newsreader licenses are in `static/type/`.
