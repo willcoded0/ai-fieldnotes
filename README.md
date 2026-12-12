@@ -47,9 +47,12 @@ Mountain photograph: Unsplash image `photo-1464822759023-fed622ff2c3b`. Barlow C
 
 ### Dedicated Chatbase mode
 
-Set `PORTFOLIO_CHATBASE_ID` to the **public embed ID** of a trained, public
-William Hall portfolio agent, not an API key. Until configured, the existing
-labeled fallback stays available. The course R tutor's ID is rejected so it
-cannot accidentally be presented as a personal guide. After deployment, open
-“Ask about William” on the live site and test a project-specific question and
-a follow-up. An iframe rendering by itself is not proof of a model response.
+The portfolio guide defaults to the repurposed R Study Buddy public embed ID.
+The R case keeps its original evaluation example rather than linking to the retired tutor.
+Set `PORTFOLIO_CHATBASE_ID` to another public embed ID to override the default,
+or set it explicitly to an empty string to use the local assistant. Invalid IDs
+also select the local assistant. Never use an API key here.
+
+Before publishing, confirm the agent answers as William’s portfolio guide.
+After deployment, open “Ask about William” and test a project-specific question
+and a follow-up. An iframe rendering by itself is not proof of a model response.

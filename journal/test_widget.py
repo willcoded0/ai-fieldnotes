@@ -1,11 +1,12 @@
 from django.contrib.staticfiles import finders
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Project
 
 
 class AssistantWidgetTests(TestCase):
+    @override_settings(PORTFOLIO_CHATBASE_ID='')
     def test_widget_is_available_on_every_public_page(self):
         urls = [reverse(name) for name in ('home', 'about', 'projects', 'skills', 'resume', 'contact')]
         urls += [reverse('detail', args=[project.slug]) for project in Project.objects.all()]
@@ -36,15 +37,29 @@ class AssistantWidgetTests(TestCase):
         self.assertIn('.slice(-8)', script)
         self.assertIn('.slice(0, 1000)', script)
 
-    def test_personal_chatbase_replaces_fallback_only_for_a_valid_dedicated_id(self):
-        from .context_processors import R_STUDY_BUDDY_ID
-        for agent in ['', 'bad/id', R_STUDY_BUDDY_ID, 'demo-public-id']:
+    def test_default_personal_chatbase_id_is_embedded(self):
+        response = self.client.get('/')
+        self.assertContains(response, 'https://www.chatbase.co/chatbot-iframe/17UCmDJZhF2Y56Fqzrx_l')
+        self.assertNotContains(response, 'id="assistant-form"')
+
+    def test_personal_chatbase_is_the_default_and_fallback_is_safe(self):
+        personal_id = '17UCmDJZhF2Y56Fqzrx_l'
+        for agent in [personal_id, 'demo-public-id']:
             with self.subTest(agent=agent), self.settings(PORTFOLIO_CHATBASE_ID=agent):
                 for path in ['/', '/about/', '/projects/r-study-buddy/']:
                     response = self.client.get(path)
-                    if agent == 'demo-public-id':
-                        self.assertContains(response, 'https://www.chatbase.co/chatbot-iframe/demo-public-id')
-                        self.assertNotContains(response, 'id="assistant-form"')
-                    else:
-                        self.assertContains(response, 'id="assistant-form"')
-                        self.assertNotContains(response, '/chatbot-iframe/')
+                    self.assertContains(response, f'https://www.chatbase.co/chatbot-iframe/{agent}')
+                    self.assertNotContains(response, 'id="assistant-form"')
+
+        for agent in ['', 'bad/id']:
+            with self.subTest(agent=agent), self.settings(PORTFOLIO_CHATBASE_ID=agent):
+                response = self.client.get('/')
+                self.assertContains(response, 'id="assistant-form"')
+                self.assertNotContains(response, '/chatbot-iframe/')
+
+    def test_r_study_buddy_case_is_an_archived_example_without_a_live_link(self):
+        response = self.client.get('/projects/r-study-buddy/')
+        self.assertContains(response, 'Archived R Study Buddy example')
+        self.assertContains(response, 'The live R tutor is retired.')
+        self.assertNotContains(response, 'Open R Study Buddy')
+        self.assertNotContains(response, 'class="button" href="https://www.chatbase.co/')

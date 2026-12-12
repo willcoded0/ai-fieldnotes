@@ -132,5 +132,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Public embed identifier, never an API key. Leave unset until the personal agent is ready.
-PORTFOLIO_CHATBASE_ID = os.environ.get('PORTFOLIO_CHATBASE_ID', '')
+# Public embed identifier, never an API key. Set an explicit empty value to use the local widget.
+PORTFOLIO_CHATBASE_ID = os.environ.get('PORTFOLIO_CHATBASE_ID', '17UCmDJZhF2Y56Fqzrx_l')

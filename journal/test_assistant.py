@@ -64,6 +64,7 @@ class AssistantTests(TestCase):
         self.assertEqual(self.client.post(self.url, 'x' * 16385, content_type='application/json').status_code, 413)
         self.upstream.assert_not_called()
 
+    @override_settings(PORTFOLIO_CHATBASE_ID='')
     def test_csrf_is_required_for_real_browser_requests(self):
         client = Client(enforce_csrf_checks=True)
         payload = json.dumps({'messages': [{'role': 'user', 'content': 'Hello'}]})
@@ -81,7 +82,7 @@ class AssistantTests(TestCase):
         self.assertEqual(result['Retry-After'], '60')
         self.assertEqual(self.upstream.call_count, REQUESTS_PER_MINUTE)
 
-    @override_settings(SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+    @override_settings(PORTFOLIO_CHATBASE_ID='', SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
     def test_https_proxy_origin_and_foreign_origin(self):
         client = Client(enforce_csrf_checks=True)
         client.get(reverse('home'), HTTP_X_FORWARDED_PROTO='https')
